@@ -1,0 +1,55 @@
+--// Script for "supersmegfactory" to run
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Validate that this script is being run by "supersmegfactory"
+if LocalPlayer.Name ~= "supersmegfactory" then
+    warn("This script is not authorized for this account.")
+    return
+end
+
+-- Command listener toggle
+local commandListening = true
+
+-- Function to handle commands from NottMj9
+local function onChatted(player, msg)
+    if not commandListening then return end
+
+    -- Only accept commands from NottMj9
+    if player.Name ~= "NottMj9" then return end
+
+    -- Normalize command
+    local command = msg:lower()
+
+    if command == "!jump" then
+        -- Make supersmegfactory jump
+        local character = LocalPlayer.Character
+        if character and character:FindFirstChild("Humanoid") then
+            character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    elseif command == "!delete" then
+        -- Disable command listening
+        commandListening = false
+        print("Command listening disabled by NottMj9.")
+    end
+end
+
+-- Connect to Chatted event of all players (in case NottMj9 joins later)
+local function connectToPlayer(player)
+    if player.Name == "NottMj9" then
+        player.Chatted:Connect(function(msg)
+            onChatted(player, msg)
+        end)
+    end
+end
+
+-- Hook onto existing players
+for _, player in ipairs(Players:GetPlayers()) do
+    connectToPlayer(player)
+end
+
+-- Hook onto new players joining
+Players.PlayerAdded:Connect(connectToPlayer)
+
+print("Command listener active for NottMj9.")
